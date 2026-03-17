@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a25;
+    --surface: #1e1e2e;
+    --surface2: #252538;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #e8e8f0;
+    --text2: #9090a8;
+    --text3: #5a5a72;
+    --accent: #7c6af7;
+    --accent2: #a594ff;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --red: #f87171;
+    --orange: #fb923c;
+    --cyan: #22d3ee;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-display);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- TOP BAR ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+  .logo span { color: var(--accent2); }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg3);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .nav-tab {
+    padding: 7px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    color: var(--text2);
+    background: transparent;
+    font-family: var(--font-display);
+    transition: all 0.2s;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface); }
+  .nav-tab.active { background: var(--accent); color: white; }
+
+  .xp-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .level-badge {
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .xp-track {
+    width: 90px;
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    width: 62%;
+    transition: width 0.5s ease;
+  }
+  .xp-label { color: var(--text2); font-family: var(--font-mono); font-size: 11px; }
+
+  /* ---- VIEWS ---- */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---- DASHBOARD ---- */
+  .dash-hero {
+    padding: 40px 24px 24px;
+    background: linear-gradient(180deg, rgba(124,106,247,0.12) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .dash-greeting {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .dash-greeting em { color: var(--accent2); font-style: normal; }
+  .dash-sub { color: var(--text2); font-size: 14px; margin-bottom: 24px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 0;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .stat-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 800; font-family: var(--font-mono); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.yellow { color: var(--yellow); }
+  .stat-value.cyan { color: var(--cyan); }
+  .stat-value.purple { color: var(--accent2); }
+  .stat-hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  .dash-content {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text2);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .recent-list { display: flex; flex-direction: column; gap: 8px; }
+  .recent-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .recent-item:hover { border-color: var(--accent); background: var(--surface2); }
+  .ri-icon {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .ri-info { flex: 1; }
+  .ri-name { font-size: 14px; font-weight: 600; }
+  .ri-meta { font-size: 12px; color: var(--text2); margin-top: 2px; display: flex; gap: 10px; }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-green { background: rgba(74,222,128,0.15); color: var(--green); }
+  .tag-yellow { background: rgba(250,204,21,0.15); color: var(--yellow); }
+  .tag-red { background: rgba(248,113,113,0.15); color: var(--red); }
+  .tag-purple { background: rgba(124,106,247,0.15); color: var(--accent2); }
+
+  .ri-prog { text-align: right; }
+  .prog-bar-sm {
+    width: 60px; height: 4px;
+    background: var(--bg3);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-left: auto;
+    margin-bottom: 4px;
+  }
+  .prog-fill { height: 100%; border-radius: 10px; }
+
+  /* Badges panel */
+  .badges-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .badge-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 6px;
+    border-radius: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+  }
+  .badge-item.earned { border-color: var(--accent); background: rgba(124,106,247,0.1); }
+  .badge-icon { font-size: 22px; }
+  .badge-name { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); text-align: center; }
+  .badge-item.earned .badge-name { color: var(--accent2); }
+
+  .streak-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .streak-num { font-size: 36px; font-weight: 800; font-family: var(--font-mono); color: var(--orange); }
+  .streak-days {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .day-dot {
+    flex: 1; height: 6px;
+    border-radius: 10px;
+    background: var(--bg3);
+  }
+  .day-dot.done { background: var(--orange); }
+
+  /* ---- PROJECTS VIEW ---- */
+  .proj-header {
+    padding: 28px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .proj-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .level-tabs {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .ltab {
+    padding: 7px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    background: transparent;
+    font-family: var(--font-display);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ltab:hover { border-color: var(--border2); color: var(--text); }
+  .ltab.active.beginner { border-color: var(--green); color: var(--green); background: rgba(74,222,128,0.08); }
+  .ltab.active.intermediate { border-color: var(--yellow); color: var(--yellow); background: rgba(250,204,21,0.08); }
+  .ltab.active.advanced { border-color: var(--red); color: var(--red); background: rgba(248,113,113,0.08); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 20px 24px;
+  }
+  .proj-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .proj-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .proj-card:hover { transform: translateY(-2px); }
+  .proj-card:hover::before { opacity: 1; }
+  .proj-card.beginner:hover { border-color: rgba(74,222,128,0.4); }
+  .proj-card.beginner::before { background: var(--green); }
+  .proj-card.intermediate:hover { border-color: rgba(250,204,21,0.4); }
+  .proj-card.intermediate::before { background: var(--yellow); }
+  .proj-card.advanced:hover { border-color: rgba(248,113,113,0.4); }
+  .proj-card.advanced::before { background: var(--red); }
+  .proj-card.done { border-color: rgba(124,106,247,0.3); }
+  .proj-card.done::after {
+    content: '✓';
+    position: absolute;
+    top: 10px; right: 12px;
+    width: 22px; height: 22px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .pc-emoji { font-size: 28px; margin-bottom: 10px; display: block; }
+  .pc-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+  .pc-desc { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+  .pc-footer { display: flex; align-items: center; justify-content: space-between; }
+  .pc-pts { font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
+  .pc-pts strong { color: var(--yellow); }
+
+  /* ---- PROJECT DETAIL ---- */
+  .proj-detail {
+    display: none;
+    padding: 0;
+  }
+  .proj-detail.open { display: block; }
+  .pd-header {
+    padding: 24px 24px 20px;
+    background: linear-gradient(180deg, rgba(124,106,247,0.08) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .pd-back {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-display);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pd-back:hover { border-color: var(--accent); color: var(--accent2); }
+  .pd-info { flex: 1; }
+  .pd-emoji { font-size: 40px; margin-bottom: 8px; display: block; }
+  .pd-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .pd-desc { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 12px; }
+  .pd-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pd-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+  }
+  .pd-tab {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    border: none;
+    background: none;
+    font-family: var(--font-display);
+    transition: all 0.15s;
+  }
+  .pd-tab:hover { color: var(--text); }
+  .pd-tab.active { color: var(--accent2); border-bottom: 2px solid var(--accent); }
+  .pd-content { padding: 24px; }
+
+  /* Tutorial steps */
+  .step-list { display: flex; flex-direction: column; gap: 0; }
+  .step {
+    display: flex;
+    gap: 16px;
+    padding-bottom: 24px;
+    position: relative;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 38px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .step:last-child::before { display: none; }
+  .step-num {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+    color: var(--accent2);
+    font-family: var(--font-mono);
+  }
+  .step.done .step-num { background: var(--accent); border-color: var(--accent); color: white; }
+  .step-body { flex: 1; padding-top: 5px; }
+  .step-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .step-text { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 10px; }
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: #b8c0cc;
+    overflow-x: auto;
+  }
+  .c-kw { color: #c792ea; }
+  .c-fn { color: #82aaff; }
+  .c-str { color: #c3e88d; }
+  .c-num { color: #f78c6c; }
+  .c-comment { color: #546e7a; }
+
+  /* Challenges */
+  .challenge-list { display: flex; flex-direction: column; gap: 10px; }
+  .challenge-item {
+    display: flex;
+    gap: 14px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .challenge-item:hover { border-color: var(--accent); }
+  .challenge-item.done { border-color: rgba(74,222,128,0.3); }
+  .ch-num {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: rgba(124,106,247,0.15);
+    color: var(--accent2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ch-body { flex: 1; }
+  .ch-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .ch-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .ch-pts { font-family: var(--font-mono); font-size: 11px; color: var(--yellow); }
+
+  /* Quiz */
+  .quiz-wrap { display: flex; flex-direction: column; gap: 20px; }
+  .quiz-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .q-text { font-size: 14px; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+  .q-options { display: flex; flex-direction: column; gap: 8px; }
+  .q-opt {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13px;
+    background: var(--bg3);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    color: var(--text);
+    text-align: left;
+  }
+  .q-opt:hover { border-color: var(--accent); color: var(--text); }
+  .q-opt.correct { border-color: var(--green); background: rgba(74,222,128,0.1); color: var(--green); }
+  .q-opt.wrong { border-color: var(--red); background: rgba(248,113,113,0.1); color: var(--red); }
+  .q-letter {
+    width: 22px; height: 22px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+  }
+  .quiz-result {
+    display: none;
+    text-align: center;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .quiz-result.show { display: block; }
+  .quiz-score { font-size: 48px; font-weight: 800; font-family: var(--font-mono); color: var(--accent2); }
+
+  /* Notes */
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .note-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .note-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .note-text { font-size: 12px; color: var(--text2); line-height: 1.6; }
+  .note-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--accent2);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* ---- IDEAS VIEW ---- */
+  .ideas-header {
+    padding: 28px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ideas-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    background: transparent;
+    font-family: var(--font-display);
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--border2); color: var(--text); }
+  .filter-btn.active { border-color: var(--accent); color: var(--accent2); background: rgba(124,106,247,0.1); }
+  .generate-btn {
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    color: white;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    font-family: var(--font-display);
+    margin-left: auto;
+    transition: opacity 0.2s;
+  }
+  .generate-btn:hover { opacity: 0.85; }
+
+  .ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 20px 24px;
+  }
+  .idea-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s, transform 0.15s;
+    cursor: default;
+  }
+  .idea-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .idea-combo {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text3);
+  }
+  .idea-title { font-size: 15px; font-weight: 800; line-height: 1.3; }
+  .idea-desc { font-size: 12px; color: var(--text2); line-height: 1.6; flex: 1; }
+  .idea-concepts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .concept-pill {
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-family: var(--font-mono);
+  }
+  .idea-action {
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--accent);
+    color: var(--accent2);
+    background: rgba(124,106,247,0.08);
+    font-family: var(--font-display);
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .idea-action:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* ---- LOADING ANIM ---- */
+  .idea-loading {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--text2);
+  }
+  .idea-loading.show { display: block; }
+  .loader-ring {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- PROFILE VIEW ---- */
+  .profile-wrap { padding: 24px; display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+  }
+  .avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    font-weight: 800;
+  }
+  .profile-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .profile-title { font-size: 13px; color: var(--accent2); font-weight: 600; margin-bottom: 16px; }
+  .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .ps-item {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .ps-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--accent2); }
+  .ps-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  .prog-section { display: flex; flex-direction: column; gap: 14px; }
+  .prog-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .prog-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .prog-name { font-size: 14px; font-weight: 700; }
+  .prog-pct { font-family: var(--font-mono); font-size: 13px; color: var(--text2); }
+  .prog-bar {
+    height: 8px;
+    background: var(--bg3);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .prog-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.8s ease;
+  }
+  .all-badges { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 14px; }
+  .big-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 12px 8px;
+    border-radius: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+  }
+  .big-badge.earned { border-color: var(--accent); background: rgba(124,106,247,0.1); }
+  .big-badge-icon { font-size: 24px; }
+  .big-badge-name { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text3); text-align: center; line-height: 1.3; }
+  .big-badge.earned .big-badge-name { color: var(--accent2); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+</style>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <span class="logo-dot"></span>
+    JS <span>Viva</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="showView('projects')">Projetos</button>
+    <button class="nav-tab" onclick="showView('ideas')">Ideias ✦</button>
+    <button class="nav-tab" onclick="showView('profile')">Perfil</button>
+  </div>
+  <div class="xp-bar-wrap">
+    <div class="level-badge">Nv 4</div>
+    <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+    <div class="xp-label">620/1000 XP</div>
+  </div>
+</div>
+
+<!-- ==================== DASHBOARD ==================== -->
+<div class="view active" id="view-dashboard">
+  <div class="dash-hero">
+    <div class="dash-greeting">Bem-vindo de volta, <em>Dev!</em> 👋</div>
+    <div class="dash-sub">Continue de onde parou — 3 projetos aguardam você hoje.</div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Projetos Concluídos</div>
+        <div class="stat-value green">12</div>
+        <div class="stat-hint">de 50 projetos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">XP Total</div>
+        <div class="stat-value yellow">620</div>
+        <div class="stat-hint">+45 esta semana</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sequência</div>
+        <div class="stat-value cyan">5 🔥</div>
+        <div class="stat-hint">dias consecutivos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Badges</div>
+        <div class="stat-value purple">7</div>
+        <div class="stat-hint">desbloqueados</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-content">
+    <div>
+      <div class="section-title">Continuar aprendendo</div>
+      <div class="recent-list">
+        <div class="recent-item" onclick="openProject(0)">
+          <div class="ri-icon" style="background:rgba(74,222,128,0.1)">🎯</div>
+          <div class="ri-info">
+            <div class="ri-name">Quiz Interativo</div>
+            <div class="ri-meta"><span class="tag tag-yellow">Intermediário</span> Temporizador · Pontuação · DOM</div>
+          </div>
+          <div class="ri-prog">
+            <div class="prog-bar-sm"><div class="prog-fill" style="width:65%;background:#a594ff"></div></div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">65%</div>
+          </div>
+        </div>
+        <div class="recent-item" onclick="openProject(1)">
+          <div class="ri-icon" style="background:rgba(248,113,113,0.1)">♟️</div>
+          <div class="ri-info">
+            <div class="ri-name">Jogo da Memória</div>
+            <div class="ri-meta"><span class="tag tag-yellow">Intermediário</span> Arrays · Eventos · CSS Flip</div>
+          </div>
+          <div class="ri-prog">
+            <div class="prog-bar-sm"><div class="prog-fill" style="width:30%;background:#facc15"></div></div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">30%</div>
+          </div>
+        </div>
+        <div class="recent-item" onclick="openProject(2)">
+          <div class="ri-icon" style="background:rgba(34,211,238,0.1)">⚡</div>
+          <div class="ri-info">
+            <div class="ri-name">Chat em Tempo Real</div>
+            <div class="ri-meta"><span class="tag tag-red">Avançado</span> Socket.io · Node.js · Express</div>
+          </div>
+          <div class="ri-prog">
+            <div class="prog-bar-sm"><div class="prog-fill" style="width:10%;background:#22d3ee"></div></div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">10%</div>
+          </div>
+        </div>
+        <div class="recent-item" onclick="openProject(3)">
+          <div class="ri-icon" style="background:rgba(74,222,128,0.1)">✅</div>
+          <div class="ri-info">
+            <div class="ri-name">To-Do List</div>
+            <div class="ri-meta"><span class="tag tag-green">Iniciante</span> localStorage · DOM · Eventos</div>
+          </div>
+          <div class="ri-prog">
+            <div class="prog-bar-sm"><div class="prog-fill" style="width:100%;background:#4ade80"></div></div>
+            <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">100% ✓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Conquistas</div>
+      <div class="badges-panel">
+        <div class="badges-grid">
+          <div class="badge-item earned"><div class="badge-icon">🚀</div><div class="badge-name">Primeiro Projeto</div></div>
+          <div class="badge-item earned"><div class="badge-icon">🔥</div><div class="badge-name">5 Dias Seguidos</div></div>
+          <div class="badge-item earned"><div class="badge-icon">🟢</div><div class="badge-name">Iniciante Completo</div></div>
+          <div class="badge-item"><div class="badge-icon" style="opacity:0.3">🏆</div><div class="badge-name">Top 100</div></div>
+          <div class="badge-item"><div class="badge-icon" style="opacity:0.3">⚡</div><div class="badge-name">Speed Coder</div></div>
+          <div class="badge-item"><div class="badge-icon" style="opacity:0.3">🧠</div><div class="badge-name">Mestre JS</div></div>
+        </div>
+      </div>
+      <div class="streak-card">
+        <div class="section-title">Sequência Atual</div>
+        <div class="streak-num">5</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">dias de estudo 🔥</div>
+        <div class="streak-days">
+          <div class="day-dot done"></div>
+          <div class="day-dot done"></div>
+          <div class="day-dot done"></div>
+          <div class="day-dot done"></div>
+          <div class="day-dot done"></div>
+          <div class="day-dot"></div>
+          <div class="day-dot"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--text3);font-family:var(--font-mono)">
+          <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PROJECTS VIEW ==================== -->
+<div class="view" id="view-projects">
+  <div id="proj-list-view">
+    <div class="proj-header">
+      <div class="proj-title">Biblioteca de Projetos</div>
+      <div style="font-size:13px;color:var(--text2)">50 projetos do iniciante ao avançado — aprenda fazendo.</div>
+      <div class="level-tabs">
+        <button class="ltab active beginner" onclick="filterLevel('beginner',this)">🟢 Iniciante <span style="opacity:0.5;font-size:11px">(15)</span></button>
+        <button class="ltab intermediate" onclick="filterLevel('intermediate',this)">🟡 Intermediário <span style="opacity:0.5;font-size:11px">(20)</span></button>
+        <button class="ltab advanced" onclick="filterLevel('advanced',this)">🔴 Avançado <span style="opacity:0.5;font-size:11px">(15)</span></button>
+      </div>
+    </div>
+    <div class="projects-grid" id="projectsGrid"></div>
+  </div>
+
+  <!-- Project Detail -->
+  <div class="proj-detail" id="projDetail">
+    <div class="pd-header">
+      <button class="pd-back" onclick="closeProject()">← Voltar</button>
+      <div class="pd-info">
+        <span class="pd-emoji" id="pd-emoji"></span>
+        <div class="pd-title" id="pd-title"></div>
+        <div class="pd-desc" id="pd-desc"></div>
+        <div class="pd-tags" id="pd-tags"></div>
+      </div>
+    </div>
+    <div class="pd-tabs">
+      <button class="pd-tab active" onclick="switchPdTab('tutorial',this)">Tutorial</button>
+      <button class="pd-tab" onclick="switchPdTab('challenges',this)">Desafios</button>
+      <button class="pd-tab" onclick="switchPdTab('exercises',this)">Exercícios</button>
+      <button class="pd-tab" onclick="switchPdTab('notes',this)">Notas</button>
+    </div>
+    <div class="pd-content">
+      <!-- Tutorial -->
+      <div id="tab-tutorial" class="pd-tab-content">
+        <div class="step-list">
+          <div class="step done">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Estrutura HTML</div>
+              <div class="step-text">Crie o contêiner do quiz com um elemento para a pergunta, opções e barra de progresso.</div>
+              <div class="code-block"><span class="c-kw">&lt;div</span> <span class="c-fn">id</span>=<span class="c-str">"quiz-container"</span><span class="c-kw">&gt;</span><br>&nbsp;&nbsp;<span class="c-kw">&lt;div</span> <span class="c-fn">id</span>=<span class="c-str">"question"</span><span class="c-kw">&gt;&lt;/div&gt;</span><br>&nbsp;&nbsp;<span class="c-kw">&lt;div</span> <span class="c-fn">id</span>=<span class="c-str">"options"</span><span class="c-kw">&gt;&lt;/div&gt;</span><br>&nbsp;&nbsp;<span class="c-kw">&lt;div</span> <span class="c-fn">id</span>=<span class="c-str">"timer"</span><span class="c-kw">&gt;&lt;/div&gt;</span><br><span class="c-kw">&lt;/div&gt;</span></div>
+            </div>
+          </div>
+          <div class="step done">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Array de perguntas</div>
+              <div class="step-text">Defina um array de objetos com pergunta, opções e resposta correta.</div>
+              <div class="code-block"><span class="c-kw">const</span> <span class="c-fn">questions</span> = [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;q: <span class="c-str">"O que é closure em JS?"</span>,<br>&nbsp;&nbsp;&nbsp;&nbsp;opts: [<span class="c-str">"Função..."</span>, <span class="c-str">"Loop..."</span>],<br>&nbsp;&nbsp;&nbsp;&nbsp;ans: <span class="c-num">0</span><br>&nbsp;&nbsp;}<br>];</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Lógica do temporizador</div>
+              <div class="step-text">Implemente um contador regressivo com setInterval que finaliza a rodada ao chegar a zero.</div>
+              <div class="code-block"><span class="c-kw">let</span> time = <span class="c-num">30</span>;<br><span class="c-kw">const</span> timer = <span class="c-fn">setInterval</span>(() => {<br>&nbsp;&nbsp;<span class="c-kw">if</span> (--time === <span class="c-num">0</span>) {<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-fn">clearInterval</span>(timer);<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-fn">nextQuestion</span>();<br>&nbsp;&nbsp;}<br>}, <span class="c-num">1000</span>);</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <div class="step-title">Verificar resposta e pontuar</div>
+              <div class="step-text">Ao clicar em uma opção, compare com a resposta correta e atualize o placar.</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <div class="step-title">Tela de resultado final</div>
+              <div class="step-text">Exiba pontuação, percentual de acertos e botão para reiniciar.</div>
+            </div>
+          </div>
+        </div>
+        <button style="margin-top:16px;padding:10px 24px;border-radius:8px;border:none;background:var(--accent);color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-display)" onclick="markDone()">Marcar como Concluído ✓</button>
+      </div>
+
+      <!-- Challenges -->
+      <div id="tab-challenges" class="pd-tab-content" style="display:none">
+        <div class="challenge-list">
+          <div class="challenge-item" onclick="toggleChallenge(this)">
+            <div class="ch-num">1</div>
+            <div class="ch-body">
+              <div class="ch-title">Adicionar categorias de perguntas</div>
+              <div class="ch-desc">Implemente filtros de categoria (JS, CSS, HTML) e permita ao usuário escolher o tema do quiz.</div>
+              <div class="ch-pts">+30 XP</div>
+            </div>
+          </div>
+          <div class="challenge-item done" onclick="toggleChallenge(this)">
+            <div class="ch-num">2</div>
+            <div class="ch-body">
+              <div class="ch-title">Dificuldade progressiva</div>
+              <div class="ch-desc">Aumente o tempo exigido conforme as perguntas ficam mais difíceis. Use um sistema de "vidas".</div>
+              <div class="ch-pts">+40 XP ✓ Concluído</div>
+            </div>
+          </div>
+          <div class="challenge-item" onclick="toggleChallenge(this)">
+            <div class="ch-num">3</div>
+            <div class="ch-body">
+              <div class="ch-title">Salvar ranking no localStorage</div>
+              <div class="ch-desc">Persista os top 10 scores com nome do jogador e data, exibindo um placar de líderes.</div>
+              <div class="ch-pts">+25 XP</div>
+            </div>
+          </div>
+          <div class="challenge-item" onclick="toggleChallenge(this)">
+            <div class="ch-num">4</div>
+            <div class="ch-body">
+              <div class="ch-title">Animações de feedback</div>
+              <div class="ch-desc">Adicione animações CSS para respostas corretas (confetti) e erradas (shake) com a Web Animations API.</div>
+              <div class="ch-pts">+35 XP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercises -->
+      <div id="tab-exercises" class="pd-tab-content" style="display:none">
+        <div class="quiz-wrap" id="quizWrap">
+          <div class="quiz-q">
+            <div class="q-text">1. Qual método JavaScript é usado para chamar uma função repetidamente com intervalo de tempo?</div>
+            <div class="q-options">
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">A</span> setTimeout()</button>
+              <button class="q-opt" onclick="answerQ(this,true)"><span class="q-letter">B</span> setInterval()</button>
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">C</span> setRepeat()</button>
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">D</span> runEvery()</button>
+            </div>
+          </div>
+          <div class="quiz-q">
+            <div class="q-text">2. Como você interrompe um setInterval em execução?</div>
+            <div class="q-options">
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">A</span> stopInterval(id)</button>
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">B</span> interval.stop()</button>
+              <button class="q-opt" onclick="answerQ(this,true)"><span class="q-letter">C</span> clearInterval(id)</button>
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">D</span> removeInterval(id)</button>
+            </div>
+          </div>
+          <div class="quiz-q">
+            <div class="q-text">3. Qual é a saída de: <code style="background:var(--bg3);padding:2px 6px;border-radius:4px;font-family:var(--font-mono)">typeof [] === 'object'</code>?</div>
+            <div class="q-options">
+              <button class="q-opt" onclick="answerQ(this,true)"><span class="q-letter">A</span> true</button>
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">B</span> false</button>
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">C</span> undefined</button>
+              <button class="q-opt" onclick="answerQ(this,false)"><span class="q-letter">D</span> 'array'</button>
+            </div>
+          </div>
+        </div>
+        <div class="quiz-result" id="quizResult">
+          <div class="quiz-score" id="quizScore">3/3</div>
+          <div style="font-size:14px;color:var(--text2);margin-top:8px">Parabéns! Você acertou tudo! 🎉</div>
+          <button style="margin-top:16px;padding:10px 24px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent2);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-display)" onclick="resetQuiz()">Tentar novamente</button>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div id="tab-notes" class="pd-tab-content" style="display:none">
+        <div class="notes-grid">
+          <div class="note-card">
+            <span class="note-tag" style="background:rgba(124,106,247,0.15);color:var(--accent2)">Conceito</span>
+            <div class="note-title">Event Loop no JavaScript</div>
+            <div class="note-text">O JS é single-threaded mas usa o Event Loop para lidar com operações assíncronas. O Call Stack executa funções síncronas; o Callback Queue aguarda operações assíncronas serem concluídas.</div>
+          </div>
+          <div class="note-card">
+            <span class="note-tag" style="background:rgba(74,222,128,0.15);color:var(--green)">Dica</span>
+            <div class="note-title">Sempre limpe seus timers</div>
+            <div class="note-text">Vazamentos de memória comuns em SPA: sempre salve o ID do setInterval e use clearInterval() ao desmontar componentes ou mudar de página.</div>
+          </div>
+          <div class="note-card">
+            <span class="note-tag" style="background:rgba(250,204,21,0.15);color:var(--yellow)">Boas Práticas</span>
+            <div class="note-title">Organize dados em arrays de objetos</div>
+            <div class="note-text">Use <code style="background:var(--bg3);padding:1px 5px;border-radius:3px;font-family:var(--font-mono);font-size:11px">const questions = [{ q, opts, ans }]</code> para facilitar adição de novas perguntas sem alterar a lógica do quiz.</div>
+          </div>
+          <div class="note-card">
+            <span class="note-tag" style="background:rgba(34,211,238,0.15);color:var(--cyan)">Referência</span>
+            <div class="note-title">Documentação MDN</div>
+            <div class="note-text">Para aprofundar: WindowOrWorkerGlobalScope.setInterval(), Array.prototype.map(), e Event handling no MDN Web Docs.</div>
+            <a class="note-link" href="#">→ Ver documentação MDN</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== IDEAS VIEW ==================== -->
+<div class="view" id="view-ideas">
+  <div class="ideas-header">
+    <div class="proj-title">Gerador de Novas Ideias ✦</div>
+    <div style="font-size:13px;color:var(--text2)">Combine projetos, APIs e conceitos para criar suas próprias ideias de projetos.</div>
+    <div class="ideas-controls">
+      <button class="filter-btn active" onclick="filterIdea('all',this)">Todos</button>
+      <button class="filter-btn" onclick="filterIdea('game',this)">🎮 Jogos</button>
+      <button class="filter-btn" onclick="filterIdea('api',this)">🌐 APIs</button>
+      <button class="filter-btn" onclick="filterIdea('util',this)">⚙️ Utilitários</button>
+      <button class="filter-btn" onclick="filterIdea('visual',this)">✨ Visualizações</button>
+      <button class="generate-btn" onclick="generateIdeas()">✦ Gerar novas ideias</button>
+    </div>
+  </div>
+  <div class="idea-loading" id="ideaLoading">
+    <div class="loader-ring"></div>
+    <div style="font-size:14px;font-weight:600">Combinando projetos e conceitos...</div>
+  </div>
+  <div class="ideas-grid" id="ideasGrid"></div>
+</div>
+
+<!-- ==================== PROFILE VIEW ==================== -->
+<div class="view" id="view-profile">
+  <div class="profile-wrap">
+    <div>
+      <div class="profile-card">
+        <div class="avatar">D</div>
+        <div class="profile-name">Dev User</div>
+        <div class="profile-title">JavaScript Apprentice ⚡</div>
+        <div style="width:100%;height:1px;background:var(--border);margin:16px 0"></div>
+        <div style="font-size:12px;color:var(--text2);text-align:left;line-height:1.8">
+          Membro desde: <strong style="color:var(--text)">Jan 2025</strong><br>
+          Último acesso: <strong style="color:var(--text)">Hoje</strong><br>
+          Projetos favoritos: <strong style="color:var(--text)">8</strong>
+        </div>
+        <div class="profile-stats">
+          <div class="ps-item"><div class="ps-val">12</div><div class="ps-label">Projetos</div></div>
+          <div class="ps-item"><div class="ps-val">620</div><div class="ps-label">XP Total</div></div>
+          <div class="ps-item"><div class="ps-val">7</div><div class="ps-label">Badges</div></div>
+          <div class="ps-item"><div class="ps-val">5🔥</div><div class="ps-label">Sequência</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prog-section">
+      <div class="section-title">Progresso por Nível</div>
+      <div class="prog-item">
+        <div class="prog-header">
+          <div class="prog-name">🟢 Iniciante</div>
+          <div class="prog-pct">10 / 15</div>
+        </div>
+        <div class="prog-bar"><div class="prog-bar-fill" style="width:67%;background:var(--green)"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header">
+          <div class="prog-name">🟡 Intermediário</div>
+          <div class="prog-pct">2 / 20</div>
+        </div>
+        <div class="prog-bar"><div class="prog-bar-fill" style="width:10%;background:var(--yellow)"></div></div>
+      </div>
+      <div class="prog-item">
+        <div class="prog-header">
+          <div class="prog-name">🔴 Avançado</div>
+          <div class="prog-pct">0 / 15</div>
+        </div>
+        <div class="prog-bar"><div class="prog-bar-fill" style="width:0%;background:var(--red)"></div></div>
+      </div>
+
+      <div class="section-title" style="margin-top:6px">Todas as Conquistas</div>
+      <div class="all-badges">
+        <div class="big-badge earned"><div class="big-badge-icon">🚀</div><div class="big-badge-name">Primeiro Projeto</div></div>
+        <div class="big-badge earned"><div class="big-badge-icon">🔥</div><div class="big-badge-name">Streak 5 dias</div></div>
+        <div class="big-badge earned"><div class="big-badge-icon">🟢</div><div class="big-badge-name">Nível Iniciante</div></div>
+        <div class="big-badge earned"><div class="big-badge-icon">📝</div><div class="big-badge-name">Anotador</div></div>
+        <div class="big-badge earned"><div class="big-badge-icon">🎯</div><div class="big-badge-name">Quiz Ace</div></div>
+        <div class="big-badge earned"><div class="big-badge-icon">💡</div><div class="big-badge-name">Gerador de Ideias</div></div>
+        <div class="big-badge earned"><div class="big-badge-icon">⚡</div><div class="big-badge-name">Desafio Extra</div></div>
+        <div class="big-badge"><div class="big-badge-icon" style="opacity:0.25">🏆</div><div class="big-badge-name">Top 100</div></div>
+        <div class="big-badge"><div class="big-badge-icon" style="opacity:0.25">🌐</div><div class="big-badge-name">API Master</div></div>
+        <div class="big-badge"><div class="big-badge-icon" style="opacity:0.25">🎮</div><div class="big-badge-name">Game Dev</div></div>
+        <div class="big-badge"><div class="big-badge-icon" style="opacity:0.25">🧠</div><div class="big-badge-name">Mestre JS</div></div>
+        <div class="big-badge"><div class="big-badge-icon" style="opacity:0.25">🌙</div><div class="big-badge-name">Night Owl</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const projects = {
+  beginner: [
+    {emoji:'🧮',name:'Calculadora Simples',desc:'Operações básicas com interface limpa e histórico de cálculos.',tags:['DOM','Eventos','Operadores'],pts:50,done:true},
+    {emoji:'✅',name:'To-Do List',desc:'Adicionar, marcar e remover tarefas com persistência no localStorage.',tags:['localStorage','CRUD','DOM'],pts:50,done:true},
+    {emoji:'💬',name:'Citações Aleatórias',desc:'Exibe citações inspiradoras com animação ao clicar.',tags:['Arrays','Math.random','CSS Transitions'],pts:40,done:true},
+    {emoji:'🕐',name:'Relógio Digital',desc:'Relógio em tempo real com formato digital e analógico.',tags:['Date','setInterval','Canvas'],pts:45,done:false},
+    {emoji:'🖱️',name:'Contador de Cliques',desc:'Incrementa, decrementa e reseta um valor com animação.',tags:['Eventos','DOM','Variáveis'],pts:30,done:true},
+    {emoji:'🎨',name:'Troca de Cores',desc:'Muda a cor de fundo aleatoriamente com geração hex.',tags:['Math.random','CSS','DOM'],pts:35,done:false},
+    {emoji:'🖼️',name:'Galeria de Imagens',desc:'Miniaturas que exibem versão ampliada com transição suave.',tags:['DOM','Eventos','CSS Grid'],pts:50,done:false},
+    {emoji:'📋',name:'Validação de Formulário',desc:'Valida email, senha e confirmação com mensagens amigáveis.',tags:['Regex','Formulários','Feedback'],pts:55,done:true},
+    {emoji:'📝',name:'Bloco de Notas MD',desc:'Editor que converte Markdown em HTML usando biblioteca marked.',tags:['marked.js','textarea','innerHTML'],pts:60,done:false},
+    {emoji:'❓',name:'FAQ Expansível',desc:'Seções de perguntas que expandem e recolhem com animação.',tags:['Toggle','classList','CSS Height'],pts:40,done:false},
+    {emoji:'📊',name:'Barra de Progresso',desc:'Preenchimento dinâmico com animação ao clicar ou rolar.',tags:['Scroll Events','CSS Animations','%'],pts:45,done:false},
+    {emoji:'🎲',name:'Simulador de Dados',desc:'Rolagem de dados com animação e resultado aleatório.',tags:['Math.random','CSS Animation','DOM'],pts:45,done:false},
+    {emoji:'❌',name:'Jogo da Velha',desc:'Tic-Tac-Toe completo para dois jogadores com detecção de vitória.',tags:['Arrays 2D','Lógica','Estado'],pts:70,done:true},
+    {emoji:'🌤️',name:'Previsão do Tempo',desc:'Consome API OpenWeatherMap para mostrar clima de cidades.',tags:['fetch','API','Async/Await'],pts:75,done:true},
+    {emoji:'🔍',name:'Filtro de Produtos',desc:'Lista com campo de busca que filtra itens em tempo real.',tags:['filter()','Input Events','Arrays'],pts:55,done:false},
+  ],
+  intermediate: [
+    {emoji:'🃏',name:'Jogo da Memória',desc:'Grid de cartas para encontrar pares com contador de tentativas.',tags:['Arrays','CSS Flip','Estado'],pts:80,done:false},
+    {emoji:'🎯',name:'Quiz Interativo',desc:'Múltipla escolha com pontuação, temporizador e feedback visual.',tags:['setInterval','Arrays','DOM'],pts:90,done:false},
+    {emoji:'📈',name:'App de Clima + Gráficos',desc:'API de clima com gráficos históricos usando Chart.js.',tags:['Chart.js','API','Async'],pts:100,done:false},
+    {emoji:'🖼️',name:'Editor de Imagens',desc:'Aplica filtros (cinza, sépia, brilho) a imagem carregada.',tags:['Canvas API','FileReader','CSS Filters'],pts:110,done:false},
+    {emoji:'⏱️',name:'Cronômetro & Timer',desc:'Iniciar, pausar, resetar com alarme sonoro.',tags:['setInterval','Date','Audio API'],pts:85,done:false},
+    {emoji:'👥',name:'Lista de Contatos',desc:'CRUD completo com localStorage e busca.',tags:['localStorage','CRUD','Busca'],pts:90,done:false},
+    {emoji:'📍',name:'Clima com Geolocalização',desc:'Detecta posição do usuário automaticamente para mostrar o clima.',tags:['Geolocation API','fetch','Async'],pts:95,done:false},
+    {emoji:'⌨️',name:'Simulador de Digitação',desc:'Mede velocidade (WPM) e precisão de digitação em tempo real.',tags:['Input Events','Math','setInterval'],pts:100,done:false},
+    {emoji:'💱',name:'Conversor de Moedas',desc:'Consome API de taxas de câmbio em tempo real.',tags:['fetch','API','parseFloat'],pts:90,done:false},
+    {emoji:'🔐',name:'Gerador de Senhas',desc:'Gera senhas fortes com opções de comprimento e tipos.',tags:['Math.random','String','Checkbox'],pts:75,done:false},
+    {emoji:'📄',name:'Visualizador Markdown',desc:'Renderiza arquivos .md em HTML com preview ao vivo.',tags:['marked.js','FileReader','Preview'],pts:85,done:false},
+    {emoji:'🏷️',name:'Notas com Categorias',desc:'Sistema de notas com etiquetas, filtros e busca.',tags:['localStorage','Filter','Tags'],pts:95,done:false},
+    {emoji:'📋',name:'Kanban Board',desc:'Quadro estilo Trello com drag-and-drop nativo.',tags:['Drag & Drop API','Estado','localStorage'],pts:120,done:false},
+    {emoji:'🎵',name:'Player de Música',desc:'Play, pause, próximo, anterior, barra de progresso.',tags:['Audio API','DOM','Eventos'],pts:110,done:false},
+    {emoji:'🌱',name:'Rastreador de Hábitos',desc:'Registra hábitos diários e visualiza progresso semanal.',tags:['localStorage','Date','Gráficos'],pts:100,done:false},
+    {emoji:'🚫',name:'Bloqueador de Sites',desc:'Extensão Chrome que bloqueia sites em horários definidos.',tags:['Chrome Extension','storage','manifest'],pts:130,done:false},
+    {emoji:'💰',name:'Controle de Gastos',desc:'Receitas, despesas e saldo com gráfico de pizza.',tags:['localStorage','Chart.js','CRUD'],pts:110,done:false},
+    {emoji:'🐍',name:'Jogo da Cobrinha',desc:'Snake game clássico com pontuação e aumento de velocidade.',tags:['Canvas','setInterval','Teclado'],pts:120,done:false},
+    {emoji:'⚖️',name:'Calculadora de IMC',desc:'Calcula IMC, classifica e exibe indicador visual.',tags:['Fórmulas','DOM','CSS classes'],pts:65,done:false},
+    {emoji:'🌓',name:'Toggle Modo Escuro',desc:'Alterna tema claro/escuro usando CSS custom properties.',tags:['CSS Variables','localStorage','Toggle'],pts:60,done:false},
+  ],
+  advanced: [
+    {emoji:'📰',name:'Blog com React Router',desc:'Blog SPA com múltiplas páginas, posts em Markdown e navegação.',tags:['React','Router','Hooks'],pts:150,done:false},
+    {emoji:'💬',name:'Chat em Tempo Real',desc:'Chat com Socket.io, múltiplas salas e notificações.',tags:['Socket.io','Node.js','Express'],pts:180,done:false},
+    {emoji:'🛒',name:'E-commerce (Front-end)',desc:'Loja completa com carrinho, filtros e checkout simulado.',tags:['React','Context API','Local state'],pts:160,done:false},
+    {emoji:'📊',name:'Dashboard Interativo',desc:'Gráficos dinâmicos com D3.js e dados em tempo real.',tags:['D3.js','Chart.js','WebSocket'],pts:170,done:false},
+    {emoji:'🔑',name:'Autenticação JWT',desc:'Login e registro completo com Node.js, Express e MongoDB.',tags:['JWT','bcrypt','MongoDB'],pts:200,done:false},
+    {emoji:'🐦',name:'Clone do Twitter',desc:'Timeline, tweets, likes e retweets com React e Firebase.',tags:['React','Firebase','Firestore'],pts:220,done:false},
+    {emoji:'🗺️',name:'App de Entregas',desc:'Mapa interativo com Leaflet para rastreamento de rotas.',tags:['Leaflet.js','API','Coordenadas'],pts:180,done:false},
+    {emoji:'📷',name:'Rede Social de Fotos',desc:'Upload, feed, curtidas e comentários com Firebase.',tags:['Firebase Storage','Auth','Firestore'],pts:240,done:false},
+    {emoji:'✍️',name:'Editor Colaborativo',desc:'Edição em tempo real com Quill.js e WebSockets.',tags:['WebSockets','Quill.js','Sync'],pts:200,done:false},
+    {emoji:'📄',name:'Gerador de Currículo PDF',desc:'Formulário que exporta currículo estilizado com jsPDF.',tags:['jsPDF','html2canvas','Forms'],pts:160,done:false},
+    {emoji:'🔌',name:'API RESTful Completa',desc:'API própria com Node.js, Express, MongoDB e documentação.',tags:['REST','CRUD','MongoDB'],pts:190,done:false},
+    {emoji:'♟️',name:'Xadrez Online',desc:'Jogo de xadrez com lógica completa e modo multiplayer.',tags:['chess.js','WebSocket','Lógica'],pts:260,done:false},
+    {emoji:'📌',name:'Clone do Trello (React)',desc:'Kanban funcional com drag-and-drop e back-end persistente.',tags:['React','DnD','API REST'],pts:230,done:false},
+    {emoji:'📤',name:'Sistema de Upload',desc:'Upload com progresso, preview e armazenamento em nuvem.',tags:['FormData','Multer','Progress'],pts:180,done:false},
+    {emoji:'🌟',name:'Portfólio com GSAP',desc:'Portfólio pessoal com animações avançadas e Three.js.',tags:['GSAP','Three.js','Responsive'],pts:200,done:false},
+  ]
+};
+
+const ideas = [
+  {combo:'Calculadora + Clima',title:'Calculadora de Conforto Climático',desc:'Calcula índice de conforto térmico baseado em temperatura e umidade da API de clima, sugerindo roupas e atividades.',concepts:['API fetch','Math','DOM'],cat:'api'},
+  {combo:'To-Do + Hábitos',title:'Sistema de Metas com Streaks',desc:'Combine tarefas diárias com rastreador de hábitos, gamificando o progresso com sequências e conquistas visuais.',concepts:['localStorage','Date','Charts'],cat:'util'},
+  {combo:'Jogo da Memória + API',title:'Quiz com Cartas Temáticas',desc:'Jogo da memória onde as cartas são imagens de personagens ou flags de países vindas de APIs públicas.',concepts:['fetch','Async/Await','Canvas'],cat:'game'},
+  {combo:'Chat + Mapas',title:'Mapa de Usuários Online',desc:'Chat em tempo real onde cada usuário tem sua localização exibida em um mapa Leaflet, com mensagens por região.',concepts:['Socket.io','Leaflet','Geolocation'],cat:'api'},
+  {combo:'Kanban + IA',title:'Gerenciador de Tarefas com IA',desc:'Kanban que usa IA (API Claude ou OpenAI) para sugerir prioridades, estimar tempo e agrupar tarefas similares.',concepts:['API AI','Drag & Drop','localStorage'],cat:'util'},
+  {combo:'Snake + Multiplayer',title:'Batalha de Cobrinhas',desc:'Jogo da cobrinha com modo multiplayer em tempo real usando WebSockets, com placar global e salas privadas.',concepts:['Canvas','WebSockets','Node.js'],cat:'game'},
+  {combo:'Portfólio + GitHub',title:'Portfólio Dinâmico com GitHub',desc:'Portfolio que carrega automaticamente repositórios, commits e linguagens do GitHub via API, com visualizações com D3.js.',concepts:['GitHub API','D3.js','GSAP'],cat:'api'},
+  {combo:'Quiz + Spaced Repetition',title:'App de Flashcards com Revisão Espaçada',desc:'Sistema de flashcards que usa o algoritmo SM-2 para otimizar revisões, com estatísticas de retenção e gráficos.',concepts:['Algoritmos','Charts','localStorage'],cat:'util'},
+  {combo:'Editor + Colaboração',title:'Whiteboard Colaborativo',desc:'Canvas de desenho compartilhado em tempo real com WebSockets, ferramentas de pincel, formas e exportação PNG.',concepts:['Canvas API','WebSockets','P2P'],cat:'visual'},
+  {combo:'Clima + D3.js',title:'Visualizador de Padrões Climáticos',desc:'Mapa-calor interativo mostrando temperatura, chuva e vento de várias cidades em um globo 3D com Three.js.',concepts:['Three.js','D3.js','API Clima'],cat:'visual'},
+  {combo:'E-commerce + IA',title:'Loja com Recomendações Personalizadas',desc:'E-commerce que analisa histórico de navegação e usa IA para recomendar produtos com explicações em linguagem natural.',concepts:['React','API AI','Context'],cat:'api'},
+  {combo:'Xadrez + Análise',title:'Treinador de Xadrez com IA',desc:'Jogo de xadrez que analisa cada lance com stockfish.js e IA, exibindo sugestões e placar de desempenho.',concepts:['chess.js','Web Workers','API AI'],cat:'game'},
+];
+
+let currentLevel = 'beginner';
+let quizAnswers = {correct:0, total:0};
+let currentPdTabId = 'tutorial';
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    const names = ['dashboard','projects','ideas','profile'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  if(name === 'projects') renderProjects();
+  if(name === 'ideas') renderIdeas(ideas);
+}
+
+function renderProjects() {
+  const grid = document.getElementById('projectsGrid');
+  const list = projects[currentLevel];
+  grid.innerHTML = list.map((p,i) => `
+    <div class="proj-card ${currentLevel} ${p.done?'done':''}" onclick="openProjectDetail(${i})">
+      <span class="pc-emoji">${p.emoji}</span>
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-desc">${p.desc}</div>
+      <div class="pc-footer">
+        <div style="display:flex;gap:5px;flex-wrap:wrap">${p.tags.map(t=>`<span class="concept-pill">${t}</span>`).join('')}</div>
+        <div class="pc-pts"><strong>${p.pts}</strong> XP</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterLevel(level, btn) {
+  currentLevel = level;
+  document.querySelectorAll('.ltab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active', level);
+  renderProjects();
+}
+
+function openProject(idx) {
+  showView('projects');
+  setTimeout(() => openProjectDetail(idx), 50);
+}
+
+function openProjectDetail(idx) {
+  const p = projects[currentLevel][idx];
+  document.getElementById('proj-list-view').style.display = 'none';
+  const det = document.getElementById('projDetail');
+  det.classList.add('open');
+  document.getElementById('pd-emoji').textContent = p.emoji;
+  document.getElementById('pd-title').textContent = p.name;
+  document.getElementById('pd-desc').textContent = p.desc;
+  document.getElementById('pd-tags').innerHTML = p.tags.map(t=>`<span class="concept-pill">${t}</span>`).join('');
+  switchPdTab('tutorial', document.querySelector('.pd-tab'));
+}
+
+function closeProject() {
+  document.getElementById('proj-list-view').style.display = '';
+  document.getElementById('projDetail').classList.remove('open');
+}
+
+function switchPdTab(tab, btn) {
+  document.querySelectorAll('.pd-tab-content').forEach(c => c.style.display = 'none');
+  document.getElementById('tab-'+tab).style.display = '';
+  document.querySelectorAll('.pd-tab').forEach(t => t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  currentPdTabId = tab;
+}
+
+function markDone() {
+  const p = projects[currentLevel];
+  alert('🎉 Projeto marcado como concluído! +90 XP ganhos!');
+}
+
+function toggleChallenge(el) {
+  el.classList.toggle('done');
+}
+
+let quizLocked = {};
+function answerQ(btn, correct) {
+  const qEl = btn.closest('.quiz-q');
+  if(qEl.dataset.answered) return;
+  qEl.dataset.answered = '1';
+  const opts = qEl.querySelectorAll('.q-opt');
+  opts.forEach(o => o.disabled = true);
+  if(correct) {
+    btn.classList.add('correct');
+    quizAnswers.correct++;
+  } else {
+    btn.classList.add('wrong');
+    opts.forEach(o => { if(o.onclick.toString().includes('true')) o.classList.add('correct'); });
+  }
+  quizAnswers.total++;
+  if(quizAnswers.total === 3) {
+    setTimeout(() => {
+      document.getElementById('quizResult').classList.add('show');
+      document.getElementById('quizScore').textContent = quizAnswers.correct + '/3';
+    }, 800);
+  }
+}
+
+function resetQuiz() {
+  quizAnswers = {correct:0, total:0};
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    delete q.dataset.answered;
+    q.querySelectorAll('.q-opt').forEach(o => {
+      o.disabled = false;
+      o.classList.remove('correct','wrong');
+    });
+  });
+  document.getElementById('quizResult').classList.remove('show');
+}
+
+function renderIdeas(list) {
+  const grid = document.getElementById('ideasGrid');
+  grid.innerHTML = list.map(idea => `
+    <div class="idea-card" data-cat="${idea.cat}">
+      <div class="idea-combo">⚡ ${idea.combo}</div>
+      <div class="idea-title">${idea.title}</div>
+      <div class="idea-desc">${idea.desc}</div>
+      <div class="idea-concepts">${idea.concepts.map(c=>`<span class="concept-pill">${c}</span>`).join('')}</div>
+      <button class="idea-action" onclick="saveIdea('${idea.title}')">✦ Quero criar este projeto</button>
+    </div>
+  `).join('');
+}
+
+function filterIdea(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('ideasGrid');
+  grid.querySelectorAll('.idea-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+function generateIdeas() {
+  const loading = document.getElementById('ideaLoading');
+  const grid = document.getElementById('ideasGrid');
+  loading.classList.add('show');
+  grid.style.opacity = '0';
+  setTimeout(() => {
+    loading.classList.remove('show');
+    grid.style.opacity = '1';
+    const shuffled = [...ideas].sort(() => Math.random() - 0.5);
+    renderIdeas(shuffled);
+  }, 1800);
+}
+
+function saveIdea(title) {
+  alert(`💾 "${title}" salvo nos seus projetos desejados!`);
+}
+
+renderProjects();
+renderIdeas(ideas);
+</script>
